@@ -29,7 +29,8 @@
     return 2;
   }
 
-  let u = -1;            // position continue : -1 = vide, 0, 1, 2 = étapes
+  const STATIQUE = import.meta.env.VITE_STATIQUE === '1';
+  let u = STATIQUE ? 2 : -1;            // position continue : -1 = vide, 0, 1, 2 = étapes
   let t0 = null, temps = 0, enLecture = false, fini = false, raf = 0;
   let largeur = 0;
   let bloc;
@@ -52,18 +53,10 @@
   $: opac = [Math.max(0, Math.min(1, u + 1)), Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, u - 1))];
   $: proche = Math.round(Math.max(0, u));
   $: voirEtiquettes = Math.max(0, 1 - Math.abs(u - proche) * 7);
-  $: etape = Math.max(0, Math.min(2, Math.round(u)));
+  $: etape = Math.max(0, Math.min(2, Math.floor(u + 0.03)));
 
-  function sep(n) {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, T.sep);
-  }
-  $: compteur = (() => {
-    if (u <= 0.02 || Math.abs(u - proche) < 0.03) return T.colonnes[Math.max(0, proche)].valeur;
-    const i = Math.min(1, Math.floor(u)), f = u - i;
-    const v = Math.exp(Math.log(VALEURS[i]) + (Math.log(VALEURS[i + 1]) - Math.log(VALEURS[i])) * f);
-    const p = Math.pow(10, Math.floor(Math.log10(v)) - 1);
-    return '≈ ' + sep(Math.round(v / p) * p);
-  })();
+  // Pas de valeurs intermédiaires : le compteur garde le chiffre sourcé de l'étape atteinte.
+  $: compteur = T.colonnes[etape].valeur;
 
   const LIGNE = 16;
   const LARG = [8.3, 7.2, 6.3];   // largeur moyenne d'un caractère par ligne (nom, valeur, précision)
@@ -75,7 +68,8 @@
     const lignes = [T.colonnes[i].nom, T.colonnes[i].valeur].concat(etroit ? [] : [T.colonnes[i].sous]);
     const b = boite(lignes);
     if (i === proche) {
-      if (etroit) return null;                       // sur téléphone, le repère au-dessus de la scène suffit
+      // sur téléphone, le repère au-dessus de la scène suffit ; en version statique, étiquette dans le carré
+      if (etroit) return STATIQUE ? { i, lignes, b, x: x0 + 14, y: y0 - s + 26, mode: 'boite' } : null;
       return { i, lignes, b, x: x0 + s + 18, y: y0 - s + 14, mode: 'grand' };
     }
     const r = proche - 1 - i;
@@ -111,6 +105,7 @@
   }
 
   onMount(() => {
+    if (STATIQUE) return;
     const q = new URLSearchParams(location.search);
     if (q.has('t')) { temps = Math.min(DUREE, parseFloat(q.get('t')) || 0); u = uAuTemps(temps); fini = temps >= DUREE; return; }
     const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -137,6 +132,7 @@
     <li><svg width="18" height="14" aria-hidden="true"><defs><pattern id="h-cle" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6e6e73" stroke-width="2.2"/></pattern></defs><rect x="0.5" y="0.5" width="17" height="13" fill="url(#h-cle)" stroke="#6e6e73"/></svg>{T.cle[1]}</li>
   </ul>
 
+  {#if !STATIQUE}
   <div class="repere">
     <div class="quand">
       <span class="jour">{T.colonnes[etape].nom}</span>
@@ -152,6 +148,8 @@
       {/if}
     </button>
   </div>
+
+  {/if}
 
   <div class="scene" bind:clientWidth={largeur} style="height:{hauteur || 300}px" role="img" aria-label={T.aria}>
     {#if largeur}
@@ -174,7 +172,7 @@
             <polyline class="filet" points="{e.fx},{e.fy} {e.fx},{e.my} {e.x - 6},{e.my}"/>
             <circle class="bout" cx={e.fx} cy={e.fy} r="2.6"/>
           {/if}
-          {#if e.mode === 'point'}
+          {#if e.mode === 'point' || e.mode === 'boite'}
             <rect class="fond-etiquette" x={e.x - 5} y={e.y - 14} width={e.b.l} height={e.b.h} rx="2"/>
           {/if}
           {#each e.lignes as l, k}
@@ -188,6 +186,7 @@
     {/if}
   </div>
 
+  {#if !STATIQUE}
   <div class="frise">
     <div class="fil"><i style="width:{Math.max(0, Math.min(2, u)) * 50}%"></i><b style="left:{Math.max(0, Math.min(2, u)) * 50}%"></b></div>
     <ol>
@@ -200,6 +199,8 @@
       {/each}
     </ol>
   </div>
+
+  {/if}
 
   <p class="source">{T.source}</p>
 </div>
