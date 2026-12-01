@@ -72,7 +72,8 @@
       if (etroit) return STATIQUE ? { i, lignes, b, x: x0 + 14, y: y0 - s + 26, mode: 'boite' } : null;
       return { i, lignes, b, x: x0 + s + 18, y: y0 - s + 14, mode: 'grand' };
     }
-    const r = proche - 1 - i;
+    // plus le carré est grand, plus son étiquette est haute : ordre de grandeur respecté
+    const r = i;
     const x = etroit ? x0 + 24 : x0 + cotes[proche] + 18;
     const bas = y0 - 8 - r * (b.h + 22);
     const y = bas - b.h + 16;
@@ -80,7 +81,11 @@
     const visible = s >= 4;
     const fx = visible ? x0 + s : x0 + 1.5, fy = visible ? y0 - s : y0 - 1.5;
     const my = y - 5 + ((lignes.length - 1) * LIGNE) / 2;
-    return { i, lignes, b, x, y, mode: 'point', fx, fy, my, r: visible ? 1.6 : 2.2 };
+    // le filet le plus bas longe d'abord le bas de la scène, l'autre monte d'abord : pas de croisement
+    const pts = r === 0
+      ? `${fx},${fy} ${x - 14},${fy} ${x - 14},${my} ${x - 6},${my}`
+      : `${fx},${fy} ${fx},${my} ${x - 6},${my}`;
+    return { i, lignes, b, x, y, mode: 'point', fx, fy, my, pts, r: visible ? 1.6 : 2.2 };
   }).filter(Boolean);
 
   function boucle(ts) {
@@ -170,8 +175,8 @@
       <g class="textes" opacity={voirEtiquettes}>
         {#each etiquettes as e (e.i)}
           {#if e.mode === 'point'}
-            <polyline class="filet fond" points="{e.fx},{e.fy} {e.fx},{e.my} {e.x - 6},{e.my}"/>
-            <polyline class="filet" points="{e.fx},{e.fy} {e.fx},{e.my} {e.x - 6},{e.my}"/>
+            <polyline class="filet fond" points={e.pts}/>
+            <polyline class="filet" points={e.pts}/>
             <circle class="bout" cx={e.fx} cy={e.fy} r={e.r}/>
           {/if}
           {#if e.mode === 'point' || e.mode === 'boite'}
