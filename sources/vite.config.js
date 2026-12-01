@@ -4,9 +4,9 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 const LANGUE = process.env.VITE_LANGUE || 'fr';
 const STATIQUE = process.env.VITE_STATIQUE === '1';
 const TITRES = {
-  fr: 'Qubits nécessaires pour casser RSA-2048 et pour la nouvelle attaque contre ML-KEM',
-  es: 'Cúbits necesarios para romper RSA-2048 y para el nuevo ataque contra ML-KEM',
-  it: 'Qubit necessari per violare RSA-2048 e per il nuovo attacco contro ML-KEM'
+  fr: 'Casser le nouveau standard de chiffrement demanderait au moins mille fois plus de qubits que casser RSA',
+  es: 'Romper el nuevo estándar de cifrado exigiría al menos mil veces más cúbits que romper RSA',
+  it: 'Violare il nuovo standard di crittografia richiederebbe almeno mille volte più qubit che violare RSA'
 };
 const langue = () => ({
   name: 'langue',
