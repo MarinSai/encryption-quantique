@@ -6,6 +6,8 @@
   const MAX = 12;
   const pct = (log) => (log / MAX) * 100;
   const GRADUATIONS = [0, 3, 6, 9, 12];
+  const DECADES = [1, 2, 4, 5, 7, 8, 10, 11];
+  const PAS = [1.5, 4.5, 7.5, 10.5];
 
   // Hauteurs en log10 :
   //  actuels  : record annoncé 1 180 qubits physiques (Atom Computing, 2023), ordre de grandeur « milliers » (Cloudflare, 2026)
@@ -48,8 +50,14 @@
       {#each GRADUATIONS as g, i}
         <span style="bottom:{pct(g)}%">{T.axe[i]}</span>
       {/each}
+      {#each PAS as m}
+        <em style="bottom:{pct(m)}%">×{T.mille}</em>
+      {/each}
     </div>
     <div class="trace" aria-hidden="true">
+ {#each DECADES as d}
+        <i class="grille fine" style="bottom:{pct(d)}%"></i>
+      {/each}
       {#each GRADUATIONS as g}
         <i class="grille" class:base={g === 0} style="bottom:{pct(g)}%"></i>
       {/each}
@@ -90,7 +98,11 @@
   .axe span{position:absolute;right:0;transform:translateY(50%);font-size:12px;line-height:1.15;color:var(--gris);text-align:right;font-variant-numeric:tabular-nums}
   .trace{position:relative;grid-column:2;grid-row:1}
   .grille{position:absolute;left:0;right:0;height:1px;background:#ececec}
+  .grille{background:#e2e2e2}
+  .grille.fine{background:repeating-linear-gradient(90deg,#efefef 0 3px,transparent 3px 6px)}
   .grille.base{background:#9a9aa0}
+  .axe em{position:absolute;right:0;transform:translateY(50%);font-style:normal;font-size:11px;line-height:1;color:var(--rouge);font-weight:600;white-space:nowrap}
+  .axe em::before{content:'';position:absolute;right:calc(100% + 4px);top:50%;width:1px;height:28px;margin-top:-14px;background:linear-gradient(var(--rouge),var(--rouge)) center/1px 100% no-repeat;opacity:.35}
   .colonnes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .colonne{position:relative}
 
@@ -119,6 +131,7 @@
     .cle{gap:5px 14px;font-size:12px}
     .graphe{--axe:62px;--haut:330px;column-gap:6px}
     .axe span{font-size:11px}
+    .axe em{font-size:10.5px}
     .barre{width:min(58%,120px)}
     .etiquette b{font-size:16px}
     .etiquette span{font-size:11.5px}
