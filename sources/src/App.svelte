@@ -76,9 +76,11 @@
     const x = etroit ? x0 + 24 : x0 + cotes[proche] + 18;
     const bas = y0 - 8 - r * (b.h + 22);
     const y = bas - b.h + 16;
-    const v = Math.max(s, 3);
+    // carré encore visible : le filet part de son coin supérieur droit pour ne pas le masquer ; sinon, d'un point au coin
+    const visible = s >= 4;
+    const fx = visible ? x0 + s : x0 + 1.5, fy = visible ? y0 - s : y0 - 1.5;
     const my = y - 5 + ((lignes.length - 1) * LIGNE) / 2;
-    return { i, lignes, b, x, y, mode: 'point', fx: x0 + v / 2, fy: y0 - v / 2, my };
+    return { i, lignes, b, x, y, mode: 'point', fx, fy, my, r: visible ? 1.6 : 2.2 };
   }).filter(Boolean);
 
   function boucle(ts) {
@@ -170,7 +172,7 @@
           {#if e.mode === 'point'}
             <polyline class="filet fond" points="{e.fx},{e.fy} {e.fx},{e.my} {e.x - 6},{e.my}"/>
             <polyline class="filet" points="{e.fx},{e.fy} {e.fx},{e.my} {e.x - 6},{e.my}"/>
-            <circle class="bout" cx={e.fx} cy={e.fy} r="2.6"/>
+            <circle class="bout" cx={e.fx} cy={e.fy} r={e.r}/>
           {/if}
           {#if e.mode === 'point' || e.mode === 'boite'}
             <rect class="fond-etiquette" x={e.x - 5} y={e.y - 14} width={e.b.l} height={e.b.h} rx="2"/>
@@ -227,7 +229,7 @@
 
   .scene{position:relative;line-height:0;overflow:hidden;background:#fff}
   .scene svg{display:block}
-  .carre.c0{stroke:#fff;stroke-width:1}
+  .carre.c0,.carre.c1{stroke:#fff;stroke-width:1}
   .carre.c2{stroke:#dd203c;stroke-width:1.5}
 
   .textes text{font-family:var(--texte);fill:var(--encre);font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-opacity:.92;stroke-linejoin:round}
